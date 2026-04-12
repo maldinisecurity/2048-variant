@@ -1,1 +1,63 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2048 Variant</title><link rel="stylesheet" href="styles.css"></head><body><main class="app"><h1>2048 Variant</h1><div class="hud"><span id="stats">Score: 0</span></div><div id="b" class="grid" style="grid-template-columns:repeat(4,1fr);width:min(420px,100%);background:#0b1220;padding:10px;border-radius:10px"></div><p id="msg">Arrow keys to merge tiles.</p></main><script src="script.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>2048 Variant</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Slide Puzzle</p>
+        <h1>2048 Variant</h1>
+        <p class="intro">Chain clean merges, chase huge tiles, and play comfortably with keys or swipe controls.</p>
+      </div>
+
+      <div class="hero-actions">
+        <button id="restartBtn" type="button">New Run</button>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="Game stats">
+      <article class="stat-card">
+        <span class="stat-label">Score</span>
+        <strong id="scoreValue">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Best</span>
+        <strong id="bestValue">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Largest</span>
+        <strong id="largestValue">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Moves</span>
+        <strong id="movesValue">0</strong>
+      </article>
+    </section>
+
+    <section class="board-card">
+      <div class="board-wrap compact">
+        <div id="b" class="grid-board tile-board" aria-label="2048 board"></div>
+      </div>
+      <p id="msg">Swipe or use the D-pad to merge matching tiles.</p>
+    </section>
+
+    <section class="action-row">
+      <div class="control-pad" aria-label="Touch controls">
+        <button class="control up" data-dir="up" type="button" aria-label="Move up">^</button>
+        <button class="control left" data-dir="left" type="button" aria-label="Move left">&lt;</button>
+        <button class="control down" data-dir="down" type="button" aria-label="Move down">v</button>
+        <button class="control right" data-dir="right" type="button" aria-label="Move right">&gt;</button>
+      </div>
+
+      <p class="legend">Every move shifts the whole board. Reach 2048 to win the sprint, then keep pushing in endless mode.</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
