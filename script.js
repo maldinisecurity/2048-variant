@@ -272,6 +272,7 @@ let moves = 0;
 let hasWon = false;
 let gameOver = false;
 let touchStart = null;
+let comboStreak = 0;
 
 function createGrid() {
   return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
@@ -296,7 +297,8 @@ function spawnTile() {
   }
 
   const { row, col } = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-  grid[row][col] = Math.random() < 0.9 ? 2 : 4;
+  const fourChance = Math.min(0.24, 0.1 + comboStreak * 0.025);
+  grid[row][col] = Math.random() < fourChance ? 4 : 2;
   return true;
 }
 
@@ -335,12 +337,16 @@ function slideLine(line) {
   const compact = line.filter(Boolean);
   const result = [];
   let gained = 0;
+  let merges = 0;
+  let biggestMerge = 0;
 
   for (let index = 0; index < compact.length; index += 1) {
     let value = compact[index];
     if (compact[index + 1] === value) {
       value *= 2;
       gained += value;
+      merges += 1;
+      biggestMerge = Math.max(biggestMerge, value);
       index += 1;
     }
     result.push(value);
@@ -350,7 +356,7 @@ function slideLine(line) {
     result.push(0);
   }
 
-  return { line: result, gained };
+  return { line: result, gained, merges, biggestMerge };
 }
 
 function move(direction) {
@@ -361,17 +367,21 @@ function move(direction) {
   const nextGrid = createGrid();
   let moved = false;
   let gained = 0;
+  let merges = 0;
+  let biggestMerge = 0;
 
   if (direction === "left" || direction === "right") {
     for (let row = 0; row < SIZE; row += 1) {
       const source = direction === "left" ? [...grid[row]] : [...grid[row]].reverse();
-      const { line, gained: lineGain } = slideLine(source);
+      const { line, gained: lineGain, merges: lineMerges, biggestMerge: lineBiggest } = slideLine(source);
       const finalLine = direction === "left" ? line : line.reverse();
       if (finalLine.some((value, col) => value !== grid[row][col])) {
         moved = true;
       }
       nextGrid[row] = finalLine;
       gained += lineGain;
+      merges += lineMerges;
+      biggestMerge = Math.max(biggestMerge, lineBiggest);
     }
   }
 
@@ -381,7 +391,7 @@ function move(direction) {
       for (let row = 0; row < SIZE; row += 1) {
         source.push(direction === "up" ? grid[row][col] : grid[SIZE - 1 - row][col]);
       }
-      const { line, gained: lineGain } = slideLine(source);
+      const { line, gained: lineGain, merges: lineMerges, biggestMerge: lineBiggest } = slideLine(source);
       const finalLine = direction === "up" ? line : line.reverse();
       for (let row = 0; row < SIZE; row += 1) {
         const value = finalLine[row];
@@ -391,6 +401,8 @@ function move(direction) {
         nextGrid[row][col] = value;
       }
       gained += lineGain;
+      merges += lineMerges;
+      biggestMerge = Math.max(biggestMerge, lineBiggest);
     }
   }
 
@@ -400,7 +412,9 @@ function move(direction) {
   }
 
   grid = nextGrid;
-  score += gained;
+  comboStreak = merges ? comboStreak + merges : 0;
+  const comboBonus = comboStreak > 2 ? Math.floor(gained * Math.min(0.5, comboStreak * 0.05)) : 0;
+  score += gained + comboBonus;
   moves += 1;
   syncBestScore();
   spawnTile();
@@ -409,8 +423,14 @@ function move(direction) {
     hasWon = true;
     msgEl.textContent = "2048 reached. Endless mode unlocked.";
   } else if (gained) {
-    msgEl.textContent = `Merged for ${gained} points.`;
+    msgEl.textContent =
+      comboBonus > 0
+        ? `Combo x${comboStreak}. ${gained} merge points + ${comboBonus} bonus.`
+        : `Merged ${merges} tile${merges === 1 ? "" : "s"} for ${gained} points.`;
+    boardEl.dataset.combo = String(comboStreak);
   } else {
+    comboStreak = 0;
+    boardEl.dataset.combo = "0";
     msgEl.textContent = "Board shifted.";
   }
 
@@ -447,6 +467,12 @@ function render() {
       const tile = document.createElement("div");
       const palette = tilePalette(value);
       tile.className = "tile";
+      if (value && value === largestTile()) {
+        tile.classList.add("peak");
+      }
+      if (value >= 1024) {
+        tile.classList.add("elite");
+      }
       tile.dataset.value = String(value);
       tile.style.background = palette.background;
       tile.style.color = palette.color;
@@ -465,6 +491,7 @@ function startNewGame() {
   grid = createGrid();
   score = 0;
   moves = 0;
+  comboStreak = 0;
   hasWon = false;
   gameOver = false;
   spawnTile();
